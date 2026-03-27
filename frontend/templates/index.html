@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ft_otp - Multi-Key TOTP Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 ft_otp</h1>
+            <p class="subtitle">Multi-Key TOTP Manager</p>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-button active" data-tab="keys">Keys</button>
+                <button class="tab-button" data-tab="add-key">Add Key</button>
+            </div>
+
+            <!-- Keys Tab -->
+            <section id="keys" class="tab-content active">
+                <h2>Your Authentication Keys</h2>
+                
+                <div id="keysList" class="keys-list">
+                    <div class="empty-state">
+                        <p>No keys stored yet</p>
+                        <p class="hint">Go to "Add Key" tab to add your first key</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Key Tab -->
+            <section id="add-key" class="tab-content">
+                <h2>Add New Authentication Key</h2>
+                <form id="addKeyForm">
+                    <div class="form-group">
+                        <label for="keyName">Key Name (unique identifier)</label>
+                        <input 
+                            type="text" 
+                            id="keyName"
+                            placeholder="e.g., gmail, github, aws"
+                            required
+                            pattern="[a-zA-Z0-9_-]+"
+                            title="Use letters, numbers, hyphens, or underscores"
+                        >
+                        <small>Used in system (lowercase, no spaces)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issuer">Service/Issuer (optional)</label>
+                        <input 
+                            type="text" 
+                            id="issuer"
+                            placeholder="e.g., Google, GitHub, Amazon"
+                        >
+                        <small>The service this key belongs to</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="label">Account Label (optional)</label>
+                        <input 
+                            type="text" 
+                            id="label"
+                            placeholder="e.g., Personal, Work, 2FA"
+                        >
+                        <small>Description for this account</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hexKey">Hexadecimal Key (min 64 characters)</label>
+                        <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                            <textarea 
+                                id="hexKey" 
+                                placeholder="Enter your 64+ character hex key..."
+                                required
+                                minlength="64"
+                                style="flex: 1;"
+                            ></textarea>
+                            <button type="button" class="btn-generate-key" id="generateKeyBtn" title="Generate random hex key">Generate</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="addPassword">Encryption Password</label>
+                        <input 
+                            type="password" 
+                            id="addPassword"
+                            placeholder="Enter encryption password"
+                            required
+                            minlength="6"
+                        >
+                        <small>Minimum 6 characters (secures the key)</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Store Key</button>
+                </form>
+
+                <div id="addMessage" class="message"></div>
+
+                <!-- QR Code Display -->
+                <div id="qrSection" class="qr-section" style="display: none;">
+                    <h3>QR Code for Authenticator App</h3>
+                    <div id="qrContainer"></div>
+                    <p class="qr-info">Scan with Google Authenticator, Authy, or Microsoft Authenticator</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- OTP Modal -->
+        <div id="otpModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>ft_otp - Secure Multi-Key TOTP Manager</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
